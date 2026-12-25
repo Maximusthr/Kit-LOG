@@ -1,6 +1,6 @@
 #include "separation.h"
 
-Back Mback(int node, double **g, int n, vector<bool> &vis){
+Back Mback(int node, double **g, int n){
     vector<int> subtour;
     subtour.push_back(node);
 
@@ -10,36 +10,37 @@ Back Mback(int node, double **g, int n, vector<bool> &vis){
     vector<double> maxback_val(n);
     
     double cut_val = 0;
+
+    pair<double, int> id = {-1, -1};
+
     for (int j = 0; j < n; j++){
         if (j < node) maxback_val[j] = g[j][node];
         else maxback_val[j] = g[node][j];   
 
-        if (!vis_aux[j]) cut_val += maxback_val[j];
+        if (!vis_aux[j]) {
+            cut_val += maxback_val[j];
+            if (maxback_val[j] > id.first){
+                id.first = maxback_val[j];
+                id.second = j;
+            }
+        }
     }
     
     double mincut_val = cut_val;
     
     vector<int> sub_aux;
     for (int k = 1; k < n - 1; k++){
-        pair<double, int> id = {-1, -1};
-
-        for (int j = 0; j < n; j++){
-            if (!vis_aux[j]) {
-                if (maxback_val[j] > id.first){
-                    id.first = maxback_val[j];
-                    id.second = j;
-                }
-            }
-        }
-
         int idx = id.second;
         assert(idx >= 0 && idx < n);
 
         sub_aux.push_back(idx);
         vis_aux[idx] = true;
         
+        id = {-1, -1};
+
         // atualizar cut_val
         double sigma_idx = 0.0;
+
         for (int j = 0; j < n; j++){
             if (j != idx) {
                 if (j < idx) {
@@ -49,6 +50,13 @@ Back Mback(int node, double **g, int n, vector<bool> &vis){
                 else {
                     sigma_idx += g[idx][j];
                     maxback_val[j] += g[idx][j];
+                }
+
+                if (!vis_aux[j]) {
+                    if (maxback_val[j] > id.first){
+                        id.first = maxback_val[j];
+                        id.second = j;
+                    }
                 }
             }
         }
@@ -81,11 +89,6 @@ Back Mback(int node, double **g, int n, vector<bool> &vis){
 vector<vector<int>> MaxBack(double** x, int n) {
     vector<vector<int>> subtours;
 
-    // talvez dê pra fazer melhor pra nao ser O(n)
-    // faz um vetor que contem todos os nós
-    // e enquanto adiciona no subotour, vai removendo eles
-    // dai é só pegar o 1o nó como ponto de partida
-
     vector<bool> vis(n);
 
     while(true){
@@ -102,7 +105,7 @@ vector<vector<int>> MaxBack(double** x, int n) {
 
         // o cut_val e o {s, t} servem para o min_cut
 
-        Back result = Mback(node, x, n, vis);
+        Back result = Mback(node, x, n);
 
         if (result.cut_val + EPSILON < 2) {
             subtours.push_back(result.nodes);
