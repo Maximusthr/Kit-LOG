@@ -9,15 +9,14 @@ Back Mback(int node, double **g, int n, vector<bool> &vis){
 
     vector<double> maxback_val(n);
     
+    double cut_val = 0;
     for (int j = 0; j < n; j++){
         if (j < node) maxback_val[j] = g[j][node];
         else maxback_val[j] = g[node][j];   
-    }
-    
-    double cut_val = 0;
-    for (int j = 0; j < n; j++){
+
         if (!vis_aux[j]) cut_val += maxback_val[j];
     }
+    
     double mincut_val = cut_val;
     
     vector<int> sub_aux;
@@ -43,19 +42,18 @@ Back Mback(int node, double **g, int n, vector<bool> &vis){
         double sigma_idx = 0.0;
         for (int j = 0; j < n; j++){
             if (j != idx) {
-                if (j < idx) sigma_idx += g[j][idx];
-                else sigma_idx += g[idx][j];
+                if (j < idx) {
+                    sigma_idx += g[j][idx];
+                    maxback_val[j] += g[j][idx];
+                }
+                else {
+                    sigma_idx += g[idx][j];
+                    maxback_val[j] += g[idx][j];
+                }
             }
         }
 
         cut_val = cut_val + sigma_idx - 2 * maxback_val[idx];
-
-        for (int j = 0; j < n; j++){
-            if (!vis_aux[j]){
-                if (j < idx) maxback_val[j] += g[j][idx];
-                else maxback_val[j] += g[idx][j];
-            }
-        }
 
         // cut_val < 2 (coloca aqui)?
         if (cut_val < mincut_val){
