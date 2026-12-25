@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <iterator>
 #include <pthread.h>
+#include <assert.h>
 
 #define EPSILON 0.00000001
 
@@ -29,8 +30,8 @@ typedef struct{
 } vertex_type;
 
 struct Back {
+    double cut_val;
     vector<int> nodes;
-    int cut_val;
     pair<int, int> remain;
 };
 
