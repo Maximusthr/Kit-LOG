@@ -78,7 +78,7 @@ Back Mback(int node, double **g, int n){
 
     if (subtour.size() == 1) return {mincut_val, subtour, {0, 0}};
 
-    int lst_node = subtour[(int)subtour.size() - 1];
+    int lst_node = subtour.back();
     int p_node = subtour[(int)subtour.size() - 2];
 
     assert((int) subtour.size() >= 2);
@@ -119,3 +119,67 @@ vector<vector<int>> MaxBack(double** x, int n) {
     }
 }
 
+void Shrink(double **x, pair<int, int> last, int n){
+    auto [s, t] = last;
+
+    x[t][s] = 0;
+    x[s][t] = 0;
+
+    for (int i = 0; i < n; i++){
+        if (i == s || i == t) continue;
+
+        if (i < s){
+            if (i < t){
+                x[i][s] += x[i][t];
+            }
+            else {
+                x[i][s] += x[t][i];
+            }
+        }
+        else {
+            if (i < t){
+                x[s][i] += x[i][t];
+            }
+            else {
+                x[s][i] += x[t][i];
+            }
+        }
+        x[i][t] = 0;
+        x[t][i] = 0;
+    }
+}
+
+vector<vector<int>> MinCut(double** x, int n){
+    // double mincut_val = INFINITY;
+    double mincut_val = 1e9;
+    vector<vector<int>> subtour; // como que isso entra aqui?
+    // vector<int> subtour;
+
+    // verificar se é < ou <= 
+    for (int k = 0; k < n - 1; k++){
+        // 0 indexado
+        Back result = Mback(0, x, n);
+        // assert(result.nodes.size() > 1);
+
+        double cut_val = result.cut_val;
+        auto [s, t] = result.remain;
+
+        if (cut_val < mincut_val){
+            mincut_val = cut_val;
+            // S = t?
+            subtour.push_back(result.nodes); // acho que está errado
+            // subtour.push_back(result.remain.second);
+        }
+
+        Shrink(x, {s, t}, n);
+    }
+
+    // tá certo?
+    if (mincut_val + EPSILON < 2){
+        return subtour;
+        // return {subtour};
+    }
+    else {
+        return {};
+    }
+}
