@@ -122,9 +122,6 @@ vector<vector<int>> MaxBack(double** x, int n) {
 void Shrink(double **x, pair<int, int> last, int n){
     auto [s, t] = last;
 
-    x[t][s] = 0;
-    x[s][t] = 0;
-
     for (int i = 0; i < n; i++){
         if (i == s || i == t) continue;
 
@@ -144,22 +141,18 @@ void Shrink(double **x, pair<int, int> last, int n){
                 x[s][i] += x[t][i];
             }
         }
-        x[i][t] = 0;
-        x[t][i] = 0;
     }
 }
 
 vector<vector<int>> MinCut(double** x, int n){
-    // double mincut_val = INFINITY;
-    double mincut_val = 1e9;
-    vector<vector<int>> subtour; // como que isso entra aqui?
-    // vector<int> subtour;
+    double mincut_val = 2e9;
+    vector<int> subtour;
 
-    // verificar se é < ou <= 
     for (int k = 0; k < n - 1; k++){
         // 0 indexado
         Back result = Mback(0, x, n);
         // assert(result.nodes.size() > 1);
+        if (result.nodes.size() == 1) break;
 
         double cut_val = result.cut_val;
         auto [s, t] = result.remain;
@@ -167,8 +160,7 @@ vector<vector<int>> MinCut(double** x, int n){
         if (cut_val < mincut_val){
             mincut_val = cut_val;
             // S = t?
-            subtour.push_back(result.nodes); // acho que está errado
-            // subtour.push_back(result.remain.second);
+            subtour = result.nodes;
         }
 
         Shrink(x, {s, t}, n);
@@ -176,10 +168,7 @@ vector<vector<int>> MinCut(double** x, int n){
 
     // tá certo?
     if (mincut_val + EPSILON < 2){
-        return subtour;
-        // return {subtour};
+        return {subtour};
     }
-    else {
-        return {};
-    }
+    return {};
 }
