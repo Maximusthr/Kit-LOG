@@ -1,6 +1,6 @@
 #include "separation.h"
 
-Back Mback(int node, double **g, int n){
+Back Mback(int node, double **g, int n, int sz, vector<bool> &pode){
     vector<int> subtour;
     subtour.push_back(node);
 
@@ -14,6 +14,9 @@ Back Mback(int node, double **g, int n){
     pair<double, int> id = {-1, -1};
 
     for (int j = 0; j < n; j++){
+        // shrink
+        if (!pode[j]) continue;
+
         if (j < node) maxback_val[j] = g[j][node];
         else maxback_val[j] = g[node][j];   
 
@@ -29,7 +32,8 @@ Back Mback(int node, double **g, int n){
     double mincut_val = cut_val;
     
     vector<int> sub_aux;
-    for (int k = 1; k < n - 1; k++){
+    // aqui é pra ser a quantidade de vertices disponiveis
+    for (int k = 1; k < sz - 1; k++){
         int idx = id.second;
         assert(idx >= 0 && idx < n);
 
@@ -42,6 +46,9 @@ Back Mback(int node, double **g, int n){
         double sigma_idx = 0.0;
 
         for (int j = 0; j < n; j++){
+            // nós do shrink
+            if (!pode[j]) continue;
+
             if (j != idx) {
                 if (j < idx) {
                     sigma_idx += g[j][idx];
@@ -90,6 +97,7 @@ vector<vector<int>> MaxBack(double** x, int n) {
     vector<vector<int>> subtours;
 
     vector<bool> vis(n);
+    vector<bool> pode(n, 1);
 
     while(true){
 
@@ -105,7 +113,7 @@ vector<vector<int>> MaxBack(double** x, int n) {
 
         // o cut_val e o {s, t} servem para o min_cut
 
-        Back result = Mback(node, x, n);
+        Back result = Mback(node, x, n, n, pode);
 
         if (result.cut_val + EPSILON < 2) {
             subtours.push_back(result.nodes);
@@ -119,11 +127,14 @@ vector<vector<int>> MaxBack(double** x, int n) {
     }
 }
 
-void Shrink(double **x, pair<int, int> last, int n){
+void Shrink(double **x, pair<int, int> last, int n, vector<bool> &pode){
     auto [s, t] = last;
 
+    // cout << t << "\n\n";
+    pode[t] = false;
+
     for (int i = 0; i < n; i++){
-        if (i == s || i == t) continue;
+        if (i == s || i == t || !pode[i]) continue;
 
         if (i < s){
             if (i < t){
@@ -146,11 +157,23 @@ void Shrink(double **x, pair<int, int> last, int n){
 
 vector<vector<int>> MinCut(double** x, int n){
     double mincut_val = 2e9;
-    vector<int> subtour;
+    // vector<int> subtour;
+    vector<vector<int>> subtour;
+    vector<bool> pode(n, 1);
+    int sz = n;
 
     for (int k = 0; k < n - 1; k++){
         // 0 indexado
-        Back result = Mback(0, x, n);
+        // nós que não sofreram o shrink
+        int node = 0;
+        for (int i = 0; i < n; i++){
+            if (pode[i]) {
+                node = i;
+                break;
+            }
+        }
+
+        Back result = Mback(node, x, n, sz, pode);
         // assert(result.nodes.size() > 1);
         if (result.nodes.size() == 1) break;
 
@@ -160,15 +183,19 @@ vector<vector<int>> MinCut(double** x, int n){
         if (cut_val < mincut_val){
             mincut_val = cut_val;
             // S = t?
-            subtour = result.nodes;
+            if (cut_val + EPSILON < 2){
+                subtour.push_back(result.nodes);
+            }
         }
 
-        Shrink(x, {s, t}, n);
+        Shrink(x, {s, t}, n, pode);
+        sz--;
     }
 
     // tá certo?
     if (mincut_val + EPSILON < 2){
-        return {subtour};
+        // return {subtour};
+        return subtour;
     }
     return {};
 }
